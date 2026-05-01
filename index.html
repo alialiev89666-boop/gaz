@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cinerama TV Launcher</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      width: 100vw;
+      height: 100vh;
+      background: radial-gradient(circle at center, #111827, #000000);
+      color: white;
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .container {
+      text-align: center;
+      width: 90%;
+      max-width: 1200px;
+    }
+
+    .logo {
+      font-size: 72px;
+      font-weight: bold;
+      letter-spacing: 4px;
+      margin-bottom: 20px;
+    }
+
+    .subtitle {
+      font-size: 24px;
+      opacity: 0.8;
+      margin-bottom: 50px;
+    }
+
+    .launch-btn {
+      display: inline-block;
+      padding: 22px 60px;
+      font-size: 28px;
+      border-radius: 20px;
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      cursor: pointer;
+      transition: 0.25s;
+      outline: none;
+      border: none;
+      color: white;
+      box-shadow: 0 10px 30px rgba(37, 99, 235, 0.4);
+    }
+
+    .launch-btn:focus,
+    .launch-btn:hover {
+      transform: scale(1.05);
+      box-shadow: 0 15px 40px rgba(37, 99, 235, 0.7);
+    }
+
+    .footer {
+      margin-top: 50px;
+      font-size: 18px;
+      opacity: 0.5;
+    }
+
+    .loading {
+      display: none;
+      margin-top: 30px;
+      font-size: 22px;
+      opacity: 0.8;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="logo">CINERAMA</div>
+    <div class="subtitle">TV Launcher</div>
+
+    <button class="launch-btn" id="launchBtn">
+      Открыть сервис
+    </button>
+
+    <div class="loading" id="loadingText">Подключение...</div>
+
+    <div class="footer">Smart TV Ready</div>
+  </div>
+
+  <script>
+    const btn = document.getElementById("launchBtn");
+    const loading = document.getElementById("loadingText");
+
+    function launchCinerama() {
+      loading.style.display = "block";
+      setTimeout(() => {
+        window.location.href = "https://cinerama.uz/";
+      }, 1200);
+    }
+
+    btn.addEventListener("click", launchCinerama);
+
+    document.addEventListener("keydown", function(e) {
+      if (e.key === "Enter") {
+        launchCinerama();
+      }
+    });
+
+    btn.focus();
+  </script>
+</body>
+</html>
