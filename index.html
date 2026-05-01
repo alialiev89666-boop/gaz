@@ -3,113 +3,445 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Cinerama TV Launcher</title>
+  <title>Cinerama — Установка</title>
   <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-      font-family: Arial, sans-serif;
+    @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;600&display=swap');
+
+    :root {
+      --bg: #0a0a0f;
+      --surface: #13131a;
+      --border: #1e1e2e;
+      --accent: #2563eb;
+      --accent2: #7c3aed;
+      --text: #f0f0f5;
+      --muted: #6b6b80;
+      --success: #10b981;
+      --error: #ef4444;
     }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
 
     body {
-      width: 100vw;
-      height: 100vh;
-      background: radial-gradient(circle at center, #111827, #000000);
-      color: white;
-      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', sans-serif;
+      min-height: 100vh;
       display: flex;
-      justify-content: center;
       align-items: center;
+      justify-content: center;
+      overflow: hidden;
     }
 
-    .container {
+    /* Animated background */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 60% 40% at 20% 50%, rgba(37,99,235,0.12) 0%, transparent 60%),
+        radial-gradient(ellipse 50% 60% at 80% 30%, rgba(124,58,237,0.10) 0%, transparent 60%);
+      pointer-events: none;
+    }
+
+    .wrap {
+      position: relative;
+      z-index: 1;
+      width: 480px;
+      max-width: 95vw;
       text-align: center;
-      width: 90%;
-      max-width: 1200px;
     }
 
     .logo {
-      font-size: 72px;
-      font-weight: bold;
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(56px, 12vw, 88px);
+      letter-spacing: 8px;
+      line-height: 1;
+      background: linear-gradient(135deg, #fff 30%, #a5b4fc);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 6px;
+    }
+
+    .tagline {
+      font-size: 13px;
       letter-spacing: 4px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 48px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 36px 32px;
       margin-bottom: 20px;
     }
 
-    .subtitle {
-      font-size: 24px;
-      opacity: 0.8;
-      margin-bottom: 50px;
+    .app-row {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 28px;
     }
 
-    .launch-btn {
-      display: inline-block;
-      padding: 22px 60px;
-      font-size: 28px;
-      border-radius: 20px;
-      background: linear-gradient(135deg, #2563eb, #1d4ed8);
-      cursor: pointer;
-      transition: 0.25s;
-      outline: none;
+    .app-icon {
+      width: 64px;
+      height: 64px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .app-icon svg { width: 32px; height: 32px; }
+
+    .app-meta { text-align: left; }
+    .app-meta h2 { font-size: 20px; font-weight: 600; margin-bottom: 4px; }
+    .app-meta p { font-size: 13px; color: var(--muted); }
+
+    .btn {
+      width: 100%;
+      padding: 16px;
+      border-radius: 12px;
       border: none;
-      color: white;
-      box-shadow: 0 10px 30px rgba(37, 99, 235, 0.4);
+      font-family: 'Inter', sans-serif;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
     }
 
-    .launch-btn:focus,
-    .launch-btn:hover {
-      transform: scale(1.05);
-      box-shadow: 0 15px 40px rgba(37, 99, 235, 0.7);
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: #fff;
     }
 
-    .footer {
-      margin-top: 50px;
-      font-size: 18px;
-      opacity: 0.5;
+    .btn-primary:hover, .btn-primary:focus {
+      transform: scale(1.02);
+      box-shadow: 0 8px 24px rgba(37,99,235,0.4);
+      outline: none;
     }
 
-    .loading {
+    .btn-primary:disabled {
+      opacity: 0.6;
+      cursor: default;
+      transform: none;
+    }
+
+    .status {
+      margin-top: 18px;
+      padding: 14px 18px;
+      border-radius: 10px;
+      font-size: 14px;
+      line-height: 1.5;
       display: none;
-      margin-top: 30px;
-      font-size: 22px;
-      opacity: 0.8;
+      text-align: left;
+    }
+
+    .status.show { display: block; }
+    .status.info { background: rgba(37,99,235,0.12); border: 1px solid rgba(37,99,235,0.3); color: #93c5fd; }
+    .status.success { background: rgba(16,185,129,0.12); border: 1px solid rgba(16,185,129,0.3); color: #6ee7b7; }
+    .status.error { background: rgba(239,68,68,0.12); border: 1px solid rgba(239,68,68,0.3); color: #fca5a5; }
+
+    .info-box {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.7;
+      text-align: left;
+    }
+
+    .info-box strong { color: var(--text); }
+
+    .dot-loader {
+      display: inline-flex;
+      gap: 4px;
+      align-items: center;
+    }
+    .dot-loader span {
+      width: 6px; height: 6px;
+      background: currentColor;
+      border-radius: 50%;
+      animation: bounce 0.8s ease-in-out infinite;
+    }
+    .dot-loader span:nth-child(2) { animation-delay: 0.15s; }
+    .dot-loader span:nth-child(3) { animation-delay: 0.3s; }
+
+    @keyframes bounce {
+      0%, 60%, 100% { transform: translateY(0); }
+      30% { transform: translateY(-5px); }
     }
   </style>
 </head>
 <body>
-  <div class="container">
-    <div class="logo">CINERAMA</div>
-    <div class="subtitle">TV Launcher</div>
+<div class="wrap">
+  <div class="logo">CINERAMA</div>
+  <div class="tagline">Smart TV Installer</div>
 
-    <button class="launch-btn" id="launchBtn">
-      Открыть сервис
+  <div class="card">
+    <div class="app-row">
+      <div class="app-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round">
+          <rect x="2" y="4" width="20" height="14" rx="2"/>
+          <path d="M10 9l6 3-6 3V9z" fill="white" stroke="none"/>
+        </svg>
+      </div>
+      <div class="app-meta">
+        <h2>Cinerama</h2>
+        <p>Запуск cinerama.uz · TV Edition</p>
+      </div>
+    </div>
+
+    <button class="btn btn-primary" id="installBtn" onclick="doInstall()">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <path d="M12 2v13M7 11l5 5 5-5M5 20h14"/>
+      </svg>
+      Установить на телевизор
     </button>
 
-    <div class="loading" id="loadingText">Подключение...</div>
-
-    <div class="footer">Smart TV Ready</div>
+    <div class="status" id="status"></div>
   </div>
 
-  <script>
-    const btn = document.getElementById("launchBtn");
-    const loading = document.getElementById("loadingText");
+  <div class="info-box">
+    <strong>Как это работает:</strong><br>
+    Страница использует нативный API VIDAA для установки приложения прямо в меню телевизора. После установки иконка <strong>Cinerama</strong> появится в разделе «Мои приложения».
+  </div>
+</div>
 
-    function launchCinerama() {
-      loading.style.display = "block";
-      setTimeout(() => {
-        window.location.href = "https://cinerama.uz/";
-      }, 1200);
+<script>
+  var APP_NAME = "Cinerama";
+  var APP_URL  = "https://cinerama.uz/"; // ← замени на свой адрес
+  var ICON_URL = "https://vidaapp.cfd/logos/kvad/cinerama.png"; // можно заменить на свою иконку
+
+  function showStatus(msg, type) {
+    var el = document.getElementById('status');
+    el.className = 'status show ' + (type || 'info');
+    el.innerHTML = msg;
+  }
+
+  function setBtnLoading(on) {
+    var btn = document.getElementById('installBtn');
+    btn.disabled = on;
+    if (on) {
+      btn.innerHTML = '<span class="dot-loader"><span></span><span></span><span></span></span> Установка...';
+    } else {
+      btn.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v13M7 11l5 5 5-5M5 20h14"/></svg> Установить на телевизор';
     }
+  }
 
-    btn.addEventListener("click", launchCinerama);
+  function doInstall() {
+    var appId = APP_NAME.replace(/\s+/g, '_') + '_debug';
+    var iconUrl = ICON_URL;
 
-    document.addEventListener("keydown", function(e) {
-      if (e.key === "Enter") {
-        launchCinerama();
+    showStatus('Определяю версию VIDAA...', 'info');
+    setBtnLoading(true);
+
+    setTimeout(function() {
+      try {
+
+        // === Метод 1: Прямой нативный API (VIDAA 5-9) ===
+        if (typeof Hisense_installApp === 'function') {
+          showStatus('Использую нативный API Hisense_installApp...', 'info');
+
+          var result = Hisense_installApp(
+            appId,
+            APP_NAME,
+            iconUrl, iconUrl, iconUrl,
+            APP_URL,
+            'hisense',
+            function(res) {
+              if (res === true || (res && (res.success || res.ret))) {
+                onSuccess('Hisense_installApp');
+              } else {
+                tryAppInfo(appId, iconUrl);
+              }
+            }
+          );
+
+          if (result === true) { onSuccess('Hisense_installApp'); return; }
+          if (result === false) { tryAppInfo(appId, iconUrl); return; }
+          return;
+        }
+
+        // === Метод 2: WebSDK (VIDAA 5-8) ===
+        if (typeof WebSDK_createFileRequest === 'function') {
+          showStatus('Использую WebSDK API...', 'info');
+          tryWebSDK(appId, iconUrl);
+          return;
+        }
+
+        // === Метод 3: HiUtils (VIDAA 9) ===
+        if (typeof HiUtils_createRequest === 'function') {
+          showStatus('Использую HiUtils API...', 'info');
+          tryHiUtils(appId, iconUrl);
+          return;
+        }
+
+        // === Метод 4: Hisense.File (старые версии) ===
+        if (typeof Hisense !== 'undefined' && Hisense.File) {
+          showStatus('Использую Hisense.File API...', 'info');
+          tryHisenseFile(appId, iconUrl);
+          return;
+        }
+
+        // Нет нативных API — не VIDAA браузер
+        setBtnLoading(false);
+        showStatus(
+          '⚠️ Нативный API VIDAA не найден.<br>' +
+          'Эту страницу нужно открывать в браузере телевизора Hisense VIDAA, а не на компьютере.',
+          'error'
+        );
+
+      } catch(e) {
+        setBtnLoading(false);
+        showStatus('Ошибка: ' + e.message, 'error');
       }
-    });
+    }, 500);
+  }
 
-    btn.focus();
-  </script>
+  function makeAppJson(appId, iconUrl) {
+    return {
+      AppInfo: [{
+        Id: appId,
+        AppName: APP_NAME,
+        Title: APP_NAME,
+        URL: APP_URL,
+        StartCommand: APP_URL,
+        IconURL: iconUrl,
+        Icon_96: iconUrl,
+        Image: iconUrl,
+        Thumb: iconUrl,
+        Type: "Browser",
+        InstallTime: new Date().toISOString().split('T')[0],
+        RunTimes: 0,
+        StoreType: "hisense",
+        PreInstall: false
+      }]
+    };
+  }
+
+  function tryAppInfo(appId, iconUrl) {
+    // Попытка записать напрямую в Appinfo.json через WebSDK
+    if (typeof WebSDK_createFileRequest === 'function') {
+      tryWebSDK(appId, iconUrl);
+    } else if (typeof HiUtils_createRequest === 'function') {
+      tryHiUtils(appId, iconUrl);
+    } else if (typeof Hisense !== 'undefined' && Hisense.File) {
+      tryHisenseFile(appId, iconUrl);
+    } else {
+      setBtnLoading(false);
+      showStatus('Не удалось установить через нативный API.', 'error');
+    }
+  }
+
+  function tryWebSDK(appId, iconUrl) {
+    try {
+      // Читаем текущий список
+      var raw = WebSDK_createFileRequest("read", JSON.stringify({ path: "websdk/Appinfo.json", mode: 6 }));
+      var data = { AppInfo: [] };
+      try { if (raw) data = JSON.parse(raw); } catch(e) {}
+
+      var newApp = makeAppJson(appId, iconUrl).AppInfo[0];
+      data.AppInfo = data.AppInfo || [];
+      data.AppInfo.push(newApp);
+
+      var writeResult = WebSDK_createFileRequest("write", JSON.stringify({
+        path: "websdk/Appinfo.json",
+        mode: 6,
+        writedata: JSON.stringify(data)
+      }));
+
+      if (writeResult && writeResult.indexOf('success') !== -1) {
+        onSuccess('WebSDK');
+      } else {
+        // Пробуем launcher путь
+        var raw2 = WebSDK_createFileRequest("read", JSON.stringify({ path: "launcher/Appinfo.json", mode: 1 }));
+        var data2 = { AppInfo: [] };
+        try { if (raw2) data2 = JSON.parse(raw2); } catch(e) {}
+        data2.AppInfo = data2.AppInfo || [];
+        data2.AppInfo.push(newApp);
+        var wr2 = WebSDK_createFileRequest("write", JSON.stringify({
+          path: "launcher/Appinfo.json",
+          mode: 1,
+          writedata: JSON.stringify(data2)
+        }));
+        if (wr2 && wr2.indexOf('success') !== -1) {
+          onSuccess('WebSDK launcher');
+        } else {
+          setBtnLoading(false);
+          showStatus('WebSDK write не удался. Попробуй открыть страницу ещё раз.', 'error');
+        }
+      }
+    } catch(e) {
+      setBtnLoading(false);
+      showStatus('Ошибка WebSDK: ' + e.message, 'error');
+    }
+  }
+
+  function tryHiUtils(appId, iconUrl) {
+    try {
+      var raw = HiUtils_createRequest('fileRead', { path: 'websdk/Appinfo.json', mode: 6 });
+      var data = { AppInfo: [] };
+      try { if (raw && raw.msg) data = JSON.parse(raw.msg); } catch(e) {}
+      data.AppInfo = data.AppInfo || [];
+      data.AppInfo.push(makeAppJson(appId, iconUrl).AppInfo[0]);
+
+      var wr = HiUtils_createRequest('fileWrite', {
+        path: 'websdk/Appinfo.json',
+        mode: 6,
+        writedata: JSON.stringify(data)
+      });
+
+      if (wr && wr.ret) {
+        onSuccess('HiUtils');
+      } else {
+        setBtnLoading(false);
+        showStatus('HiUtils write не удался.', 'error');
+      }
+    } catch(e) {
+      setBtnLoading(false);
+      showStatus('Ошибка HiUtils: ' + e.message, 'error');
+    }
+  }
+
+  function tryHisenseFile(appId, iconUrl) {
+    try {
+      var raw = Hisense.File.read("launcher/Appinfo.json", 1);
+      var data = { AppInfo: [] };
+      try { if (raw) data = JSON.parse(raw); } catch(e) {}
+      data.AppInfo = data.AppInfo || [];
+      data.AppInfo.push(makeAppJson(appId, iconUrl).AppInfo[0]);
+      Hisense.File.write("launcher/Appinfo.json", JSON.stringify(data), 1);
+      onSuccess('Hisense.File');
+    } catch(e) {
+      setBtnLoading(false);
+      showStatus('Ошибка Hisense.File: ' + e.message, 'error');
+    }
+  }
+
+  function onSuccess(method) {
+    setBtnLoading(false);
+    var btn = document.getElementById('installBtn');
+    btn.innerHTML = '✓ Установлено!';
+    btn.style.background = 'linear-gradient(135deg, #059669, #10b981)';
+    showStatus(
+      '✅ Cinerama успешно установлена!<br>' +
+      'Метод: ' + method + '<br><br>' +
+      'Найди иконку в разделе <strong>«Мои приложения»</strong> на главном экране телевизора.',
+      'success'
+    );
+  }
+</script>
 </body>
 </html>
